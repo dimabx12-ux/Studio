@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bilingual Telegram Studio B2-C2</title>
+<style>
+  :root {
+    --bg: #0f172a; --surface: #1e293b; --hover: #334155; --border: #334155;
+    --text: #f8fafc; --muted: #94a3b8; --primary: #3b82f6; --accent: #10b981;
+    --danger: #ef4444; --warn: #f59e0b; --b2: #0284c7; --c1: #7c3aed; --c2: #db2777;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+  h1 { font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
+  .badge { background: linear-gradient(135deg, var(--b2), var(--c2)); padding: 2px 9px; border-radius: 99px; font-size: 0.75rem; }
+  .box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .file-box { display: flex; flex-direction: column; gap: 8px; background: var(--bg); padding: 10px; border-radius: 10px; border: 1px dashed var(--primary); }
+  .file-box label { font-size: 0.85rem; color: #cbd5e1; font-weight: 600; }
+  input[type="file"] { display: block; width: 100%; font-size: 0.9rem; color: var(--text); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  select, button, input[type="text"] { font-family: inherit; font-size: 0.9rem; border-radius: 8px; border: 1px solid var(--border); padding: 9px 13px; background: var(--bg); color: var(--text); cursor: pointer; }
+  button { background: var(--primary); border-color: var(--primary); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  button.sec { background: var(--hover); border-color: var(--border); }
+  button.ok { background: var(--accent); border-color: var(--accent); color: #064e3b; }
+  button.del { background: rgba(239,68,68,0.15); border-color: var(--danger); color: #fca5a5; }
+  .st-head { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; gap: 8px; }
+  .bar { width: 100%; height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+  .fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 0.2s; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .tab { background: var(--surface); color: var(--muted); border: 1px solid var(--border); padding: 9px 14px; border-radius: 10px; font-weight: 600; }
+  .tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  textarea { width: 100%; min-height: 240px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: inherit; font-size: 0.95rem; resize: vertical; }
+  .feed { min-height: 240px; max-height: 420px; overflow-y: auto; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+  .pair { border-bottom: 1px dashed var(--border); padding-bottom: 8px; }
+  .pair:last-child { border-bottom: none; }
+  .src { font-weight: 600; color: #e2e8f0; margin-bottom: 3px; }
+  .tgt { color: #38bdf8; }
+  .v-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-top: 10px; }
+  .v-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 5px; }
+  .v-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .lvl { font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 5px; color: #fff; }
+  .B2 { background: var(--b2); } .C1 { background: var(--c1); } .C2 { background: var(--c2); }
+  .tag { font-size: 0.72rem; color: var(--warn); background: rgba(245,158,11,0.12); padding: 1px 6px; border-radius: 4px; width: fit-content; }
+  .fc { background: var(--bg); border: 2px solid var(--primary); border-radius: 14px; min-height: 210px; padding: 22px 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; text-align: center; cursor: pointer; margin: 14px auto; max-width: 500px; }
+  .fc-ctrl { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📘 Bilingual Telegram Studio <span class="badge">B2–C2 • v7</span></h1>
+    <select id="dir">
+      <option value="en-ru">🇬🇧 Английский ➔ 🇷🇺 Русский</option>
+      <option value="ru-en">🇷🇺 Русский ➔ 🇬🇧 Английский</option>
+    </select>
+  </header>
+
+  <div class="box">
+    <div class="file-box">
+      <label for="fileIn">📂 Выберите файл (TXT, SRT, PDF):</label>
+      <input type="file" id="fileIn" onchange="window.__handleFile && window.__handleFile(this)">
+    </div>
+    <div class="btn-row">
+      <button type="button" id="btnReadAgain" class="sec" style="display:none;">🔄 Перечитать файл</button>
+      <button type="button" id="btnPaste" class="sec">📋 Вставить из буфера</button>
+      <button type="button" id="btnTrans">🌐 Перевести текст</button>
+      <button type="button" id="btnStop" class="del" style="display:none;">⏹️ Стоп</button>
+      <button type="button" id="btnVocab" class="ok">🧠 Собрать словарь B2–C2</button>
+      <button type="button" id="btnClrTxt" class="del">🧹 Очистить текст</button>
+      <button type="button" id="btnClrVoc" class="del">🗑️ Очистить словарь</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="st-head">
+      <span id="stTxt">Готов к работе. Выберите файл или вставьте текст.</span>
+      <span id="stCnt">0 / 0 (0%)</span>
+    </div>
+    <div class="bar"><div class="fill" id="pBar"></div></div>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab active" data-t="t1">📝 Перевод текста</button>
+    <button type="button" class="tab" data-t="t2">📚 Словарь B2–C2 (<span id="vBadge">0</span>)</button>
+    <button type="button" class="tab" data-t="t3">🗂️ Флеш-карты</button>
+    <button type="button" class="tab" data-t="t4">✈️ Экспорт для Telegram</button>
+  </div>
+
+  <div id="t1" class="panel active">
+    <div class="grid">
+      <div class="box">
+        <div class="st-head"><b>Исходный текст</b><span id="cCnt">0 симв.</span></div>
+        <textarea id="srcTxt" placeholder="Вставьте текст, субтитры или загрузите файл..."></textarea>
+      </div>
+      <div class="box">
+        <div class="st-head"><b>Двуязычный перевод (Google)</b><button type="button" id="btnCopyBi" class="sec" style="padding:3px 9px;font-size:0.8rem;">📋 Копировать</button></div>
+        <div id="feed" class="feed"><span style="color:var(--muted);">Здесь появится перевод с эмодзи...</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="t2" class="panel">
+    <div class="box">
+      <div class="btn-row" style="margin-top:0;">
+        <select id="fLvl"><option value="ALL">Все уровни (B2–C2)</option><option value="B2">Только B2</option><option value="C1">Только C1</option><option value="C2">Только C2</option></select>
+        <select id="fType"><option value="ALL">Слова + Фразы и идиомы</option><option value="phrase">Фразовые глаголы и идиомы</option><option value="word">Слова (B2–C2)</option></select>
+        <input type="text" id="fSearch" placeholder="🔍 Поиск...">
+      </div>
+      <div id="vList" class="v-grid"><span style="color:var(--muted);">Нажмите «Собрать словарь B2–C2».</span></div>
+    </div>
+  </div>
+
+  <div id="t3" class="panel">
+    <div class="box">
+      <div class="st-head"><b>Флеш-карты</b><span id="fcProg">0 / 0</span></div>
+      <div class="fc" id="fcBox">
+        <span class="lvl B2" id="fcLvl">B2</span>
+        <div style="font-size:1.5rem;font-weight:800;" id="fcW">Словарь пуст</div>
+        <div style="color:var(--muted);" id="fcIpa">Соберите словарь для тренировки</div>
+        <div style="font-size:1.25rem;color:var(--accent);font-weight:700;display:none;" id="fcTr"></div>
+      </div>
+      <div class="fc-ctrl">
+        <button type="button" id="fcPrev" class="sec">⬅️ Назад</button>
+        <button type="button" id="fcSpk" class="sec">🔊 Озвучить</button>
+        <button type="button" id="fcFlip">🔄 Перевод</button>
+        <button type="button" id="fcNext" class="sec">Вперёд ➡️</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="t4" class="panel">
+    <div class="box">
+      <div class="st-head"><b>Пост для Telegram</b><button type="button" id="btnCopyTg" class="ok" style="padding:4px 10px;font-size:0.8rem;">📋 Скопировать пост</button></div>
+      <textarea id="tgOut" readonly placeholder="Готовый текст и словарь для Telegram..."></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const STOP = new Set("the be to of and a in that have i it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us is are was were been has had did does doing made got went gone came took taken said says going very much many more here where why been being having should must might may shall such own same few little big small long short high low old young right left next last every each both either neither another still never always often sometimes usually already yet soon today tomorrow yesterday night morning thing things man men woman women child children life world hand part place case week company system program question number point home water room mother area money story fact month lot study book eye job word business issue side kind head house service friend father power hour game line end member law car city community name".split(" "));
+
+  const PHRASES = [
+    ["break the ice","B2","Идиома","/breɪk ði aɪs/","разрядить обстановку, сделать первый шаг"],
+    ["bite the bullet","C1","Идиома","/baɪt ðə ˈbʊlɪt/","стиснуть зубы, решиться на трудное дело"],
+    ["burn the midnight oil","C1","Идиома","/bɜːn ðə ˈmɪdnaɪt ɔɪl/","работать допоздна"],
+    ["cut corners","B2","Идиома","/kʌt ˈkɔːnəz/","халтурить ради экономии"],
+    ["hit the nail on the head","B2","Идиома","/hɪt ðə neɪl ɒn ðə hed/","попасть в самую точку"],
+    ["on the fence","B2","Идиома","/ɒn ðə fens/","в нерешительности"],
+    ["once in a blue moon","B2","Идиома","/wʌns ɪn ə bluː muːn/","крайне редко"],
+    ["piece of cake","B2","Идиома","/piːs əv keɪk/","проще простого"],
+    ["spill the beans","B2","Идиома","/spɪl ðə biːnz/","выдать секрет"],
+    ["under the weather","B2","Идиома","/ˈʌndə ðə ˈweðə/","чувствовать недомогание"],
+    ["call it a day","B2","Идиома","/kɔːl ɪt ə deɪ/","закончить работу на сегодня"],
+    ["get out of hand","B2","Идиома","/ɡet aʊt əv hænd/","выйти из-под контроля"],
+    ["go the extra mile","C1","Идиома","/ɡəʊ ði ˈekstrə maɪl/","приложить дополнительные усилия"],
+    ["in the long run","B2","Устойчивое выражение","/ɪn ðə lɒŋ rʌn/","в конечном счёте"],
+    ["by and large","C1","Устойчивое выражение","/baɪ ənd lɑːdʒ/","в общем и целом"],
+    ["take for granted","B2","Устойчивое выражение","/teɪk fə ˈɡrɑːntɪd/","принимать как должное"],
+    ["make ends meet","B2","Идиома","/meɪk endz miːt/","сводить концы с концами"],
+    ["bring up","B2","Фразовый глагол","/brɪŋ ʌp/","поднимать тему; воспитывать"],
+    ["carry out","B2","Фразовый глагол","/ˈkæri aʊt/","выполнять, проводить"],
+    ["come up with","B2","Фразовый глагол","/kʌm ʌp wɪð/","придумать идею"],
+    ["figure out","B2","Фразовый глагол","/ˈfɪɡər aʊt/","разобраться, понять"],
+    ["give up","B2","Фразовый глагол","/ɡɪv ʌp/","сдаваться; бросать привычку"],
+    ["look forward to","B2","Фразовый глагол","/lʊk ˈfɔːwəd tuː/","с нетерпением ждать"],
+    ["put off","B2","Фразовый глагол","/pʊt ɒf/","откладывать на потом"],
+    ["put up with","C1","Фразовый глагол","/pʊt ʌp wɪð/","мириться, терпеть"],
+    ["run out of","B2","Фразовый глагол","/rʌn aʊt əv/","исчерпать запас"],
+    ["turn down","B2","Фразовый глагол","/tɜːn daʊn/","отклонить, отказать"],
+    ["account for","C1","Фразовый глагол","/əˈkaʊnt fɔː/","объяснять причину; составлять долю"],
+    ["boil down to","C1","Фразовый глагол","/bɔɪl daʊn tuː/","сводиться к сути"],
+    ["brush up on","C1","Фразовый глагол","/brʌʃ ʌp ɒn/","освежить знания"],
+    ["crack down on","C1","Фразовый глагол","/kræk daʊn ɒn/","принять жёсткие меры против"],
+    ["do away with","C1","Фразовый глагол","/duː əˈweɪ wɪð/","упразднить, покончить с"],
+    ["fall back on","C1","Фразовый глагол","/fɔːl bæk ɒn/","прибегнуть к запасному варианту"],
+    ["get away with","B2","Фразовый глагол","/ɡet əˈweɪ wɪð/","выйти сухим из воды"],
+    ["live up to","C1","Фразовый глагол","/lɪv ʌp tuː/","оправдать ожидания"],
+    ["phase out","C1","Фразовый глагол","/feɪz aʊt/","поэтапно выводить из эксплуатации"],
+    ["rule out","B2","Фразовый глагол","/ruːl aʊt/","исключать возможность"],
+    ["settle for","B2","Фразовый глагол","/ˈsetl fɔː/","согласиться на меньшее"],
+    ["stand out","B2","Фразовый глагол","/stænd aʊt/","выделяться"],
+    ["take over","B2","Фразовый глагол","/teɪk ˈəʊvə/","взять под контроль"],
+    ["bear in mind","B2","Устойчивое выражение","/beər ɪn maɪnd/","иметь в виду"],
+    ["on the verge of","C1","Устойчивое выражение","/ɒn ðə vɜːdʒ əv/","на грани чего-либо"],
+    ["for the time being","B2","Устойчивое выражение","/fə ðə taɪm ˈbiːɪŋ/","на данный момент"],
+    ["to say the least","C1","Устойчивое выражение","/tə seɪ ðə liːst/","мягко говоря"],
+    ["state of the art","B2","Словосочетание","/ˌsteɪt əv ði ˈɑːt/","передовой, современный"],
+    ["vicious circle","C1","Словосочетание","/ˌvɪʃəs ˈsɜːkl/","замкнутый круг"],
+    ["double-edged sword","C1","Идиома","/ˌdʌbl edʒd ˈsɔːd/","палка о двух концах"]
+  ];
+
+  const WORDS = {
+    ubiquitous:["C2","/juːˈbɪkwɪtəs/","вездесущий"], ephemeral:["C2","/ɪˈfemərəl/","мимолётный"],
+    ambiguous:["C1","/æmˈbɪɡjuəs/","двусмысленный"], meticulous:["C1","/məˈtɪkjələs/","скрупулёзный"],
+    resilient:["C1","/rɪˈzɪliənt/","жизнестойкий"], inevitable:["B2","/ɪnˈevɪtəbl/","неизбежный"],
+    substantial:["B2","/səbˈstænʃl/","существенный"], scrutinize:["C2","/ˈskruːtənaɪz/","тщательно изучать"],
+    exacerbate:["C2","/ɪɡˈzæsəbeɪt/","усугублять"], mitigate:["C1","/ˈmɪtɪɡeɪt/","смягчать (риск)"],
+    alleviate:["C1","/əˈliːvieɪt/","облегчать"], eloquent:["C1","/ˈeləkwənt/","красноречивый"],
+    pragmatic:["C1","/præɡˈmætɪk/","прагматичный"], plausible:["C1","/ˈplɔːzəbl/","правдоподобный"],
+    coherent:["C1","/kəʊˈhɪərənt/","связный, логичный"], arbitrary:["C1","/ˈɑːbɪtrəri/","произвольный"],
+    conspicuous:["C2","/kənˈspɪkjuəs/","бросающийся в глаза"], unprecedented:["C1","/ʌnˈpresɪdentɪd/","беспрецедентный"],
+    comprehensive:["B2","/ˌkɒmprɪˈhensɪv/","исчерпывающий"], deteriorate:["C1","/dɪˈtɪəriəreɪt/","ухудшаться"],
+    fluctuate:["C1","/ˈflʌktʃueɪt/","колебаться"], incentive:["B2","/ɪnˈsentɪv/","стимул"],
+    reluctant:["B2","/rɪˈlʌktənt/","неохотный"], controversial:["B2","/ˌkɒntrəˈvɜːʃl/","спорный"],
+    phenomenon:["B2","/fəˈnɒmɪnən/","явление, феномен"], sophisticated:["B2","/səˈfɪstɪkeɪtɪd/","утончённый, сложный"],
+    vulnerable:["B2","/ˈvʌlnərəbl/","уязвимый"], acknowledge:["B2","/əkˈnɒlɪdʒ/","признавать"],
+    acquire:["B2","/əˈkwaɪə/","приобретать"], advocate:["C1","/ˈædvəkeɪt/","выступать за"],
+    compelling:["C1","/kəmˈpelɪŋ/","убедительный"], cumbersome:["C2","/ˈkʌmbəsəm/","громоздкий"],
+    discrepancy:["C2","/dɪsˈkrepənsi/","расхождение"], encompass:["C1","/ɪnˈkʌmpəs/","охватывать"],
+    feasible:["C1","/ˈfiːzəbl/","выполнимый"], hindrance:["C2","/ˈhɪndrəns/","препятствие"],
+    imminent:["C1","/ˈɪmɪnənt/","неминуемый"], jeopardize:["C1","/ˈdʒepədaɪz/","ставить под угрозу"],
+    lucrative:["C1","/ˈluːkrətɪv/","прибыльный"], negligible:["C1","/ˈneɡlɪdʒəbl/","ничтожный"],
+    obsolete:["C1","/ˈɒbsəliːt/","устаревший"], pervasive:["C2","/pəˈveɪsɪv/","всепроникающий"],
+    predominant:["C1","/prɪˈdɒmɪnənt/","преобладающий"], profound:["C1","/prəˈfaʊnd/","глубокий"],
+    repercussion:["C2","/ˌriːpəˈkʌʃn/","последствие"], scrutiny:["C1","/ˈskruːtəni/","пристальный анализ"],
+    tangible:["C1","/ˈtændʒəbl/","осязаемый"], underlying:["C1","/ˌʌndəˈlaɪɪŋ/","лежащий в основе"]
+  };
+
+  let st = { pairs: [], vocab: [], idx: 0, flip: false, stopFlag: false, lastFile: null };
+  const $ = id => document.getElementById(id);
+
+  function setSt(msg, cur, tot) {
+    $("stTxt").textContent = msg;
+    const p = tot > 0 ? Math.round((cur / tot) * 100) : 0;
+    $("stCnt").textContent = `${cur} / ${tot} (${p}%)`;
+    $("pBar").style.width = p + "%";
+  }
+
+  function ipa(w) {
+    w = w.toLowerCase();
+    if (WORDS[w]) return WORDS[w][1];
+    return "/" + w.replace(/tion$/,"ʃn").replace(/sion$/,"ʒn").replace(/ous$/,"əs").replace(/able$/,"əbl").replace(/ment$/,"mənt").replace(/ph/g,"f").replace(/sh/g,"ʃ").replace(/ch/g,"tʃ").replace(/th/g,"θ") + "/";
+  }
+
+  function lvl(w) {
+    w = w.toLowerCase();
+    if (WORDS[w]) return WORDS[w][0];
+    if (w.length >= 12 || /(ious|eous|ization|ification|ological)$/.test(w)) return "C2";
+    if (w.length >= 10 || /(ably|ibly|ively|ance|ence)$/.test(w)) return "C1";
+    return "B2";
+  }
+
+  async function gTrans(text, sl, tl) {
+    try {
+      const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(text)}`);
+      if (r.ok) {
+        const d = await r.json();
+        return d[0].map(x => x[0]).join("");
+      }
+    } catch (_) {}
+    const r2 = await fetch(`https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=${sl}&tl=${tl}&q=${encodeURIComponent(text)}`);
+    if (!r2.ok) throw new Error("HTTP " + r2.status);
+    const d2 = await r2.json();
+    return Array.isArray(d2) ? (Array.isArray(d2[0]) ? d2[0][0] : d2[0]) : String(d2);
+  }
+
+  function esc(s) { return s.replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+
+  function splitTxt(raw) {
+    const c = raw.replace(/^\d+\s*$/gm,"").replace(/\d{2}:\d{2}:\d{2}[,.]\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}[,.]\d{3}/g,"").replace(/<[^>]+>/g,"").replace(/
+{2,}/g,"
+").trim();
+    if (!c) return [];
+    const out = [];
+    for (const l of c.split(/
++/)) {
+      for (const p of (l.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [l])) {
+        if (p.trim()) out.push(p.trim());
+      }
+    }
+    return out;
+  }
+
+  function readAsTextXHR(file) {
+    return new Promise((resolve, reject) => {
+      try {
+        const url = URL.createObjectURL(file);
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", url, true);
+        xhr.onload = function() {
+          URL.revokeObjectURL(url);
+          resolve(xhr.responseText || "");
+        };
+        xhr.onerror = function() {
+          URL.revokeObjectURL(url);
+          const fr = new FileReader();
+          fr.onload = () => resolve(String(fr.result || ""));
+          fr.onerror = () => reject(new Error("Браузер запретил доступ к файлу"));
+          fr.readAsText(file, "UTF-8");
+        };
+        xhr.send();
+      } catch (e) {
+        const fr = new FileReader();
+        fr.onload = () => resolve(String(fr.result || ""));
+        fr.onerror = () => reject(e);
+        fr.readAsText(file, "UTF-8");
+      }
+    });
+  }
+
+  function readAsBufferXHR(file) {
+    return new Promise((resolve, reject) => {
+      try {
+        const url = URL.createObjectURL(file);
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", url, true);
+        xhr.responseType = "arraybuffer";
+        xhr.onload = function() {
+          URL.revokeObjectURL(url);
+          resolve(xhr.response);
+        };
+        xhr.onerror = function() {
+          URL.revokeObjectURL(url);
+          const fr = new FileReader();
+          fr.onload = () => resolve(fr.result);
+          fr.onerror = () => reject(new Error("Браузер запретил чтение PDF"));
+          fr.readAsArrayBuffer(file);
+        };
+        xhr.send();
+      } catch (e) {
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result);
+        fr.onerror = () => reject(e);
+        fr.readAsArrayBuffer(file);
+      }
+    });
+  }
+
+  function extractPdfTextLocal(arrayBuffer) {
+    const b = new Uint8Array(arrayBuffer);
+    let raw = "";
+    for (let i = 0; i < b.length; i++) raw += String.fromCharCode(b[i]);
+    const m = raw.match(/\(([^()\]{2,})\)/g) || [];
+    return m.map(s => s.slice(1, -1)).filter(s => /[a-zA-Zа-яА-ЯёЁ]{2,}/.test(s)).join(" ");
+  }
+
+  async function processSelectedFile(file) {
+    if (!file) return;
+    st.lastFile = file;
+    $("btnReadAgain").style.display = "inline-flex";
+    setSt(`⏳ Чтение файла ${file.name} (${file.size} байт)...`, 0, 1);
+    try {
+      let text = "";
+      if (file.name.toLowerCase().endsWith(".pdf")) {
+        const buf = await readAsBufferXHR(file);
+        text = extractPdfTextLocal(buf);
+      } else {
+        text = await readAsTextXHR(file);
+      }
+      if (!text || text.trim().length === 0) {
+        setSt(`⚠️ Файл ${file.name} пуст или Яндекс Браузер на iOS заблокировал его чтение (0 симв.). Вставьте текст через «Вставить из буфера».`, 0, 1);
+        return;
+      }
+      $("srcTxt").value = text;
+      $("cCnt").textContent = text.length + " симв.";
+      setSt(`✅ Загружено ${text.length} симв. из ${file.name}. Запускаю перевод...`, 1, 1);
+      await runTranslate();
+    } catch (err) {
+      setSt(`❌ Ошибка чтения ${file.name}: ${err.message}`, 0, 1);
+    }
+  }
+
+  window.__handleFile = function(input) {
+    const f = input.files && input.files[0];
+    if (f) processSelectedFile(f);
+  };
+
+  $("fileIn").addEventListener("input", function() {
+    if (this.files && this.files[0]) processSelectedFile(this.files[0]);
+  });
+
+  $("btnReadAgain").addEventListener("click", () => {
+    const f = ($("fileIn").files && $("fileIn").files[0]) || st.lastFile;
+    if (f) processSelectedFile(f);
+  });
+
+  // Отслеживание отложенного подхвата файла в мобильном WebKit
+  let lastSeenName = "";
+  setInterval(() => {
+    const inp = $("fileIn");
+    if (inp && inp.files && inp.files[0]) {
+      const f = inp.files[0];
+      const key = f.name + "_" + f.size;
+      if (key !== lastSeenName) {
+        lastSeenName = key;
+        processSelectedFile(f);
+      }
+    }
+  }, 800);
+
+  async function runTranslate() {
+    if (!$("srcTxt").value.trim() && $("fileIn").files && $("fileIn").files[0]) {
+      await processSelectedFile($("fileIn").files[0]);
+      return;
+    }
+    const raw = $("srcTxt").value.trim();
+    if (!raw) return setSt("⚠️ Поле текста пустое! Выберите файл или вставьте текст.", 0, 0);
+    const [sl, tl] = $("dir").value.split("-");
+    const sents = splitTxt(raw);
+    if (!sents.length) return setSt("⚠️ Не найдено предложений для перевода.", 0, 0);
+
+    st.pairs = [];
+    st.stopFlag = false;
+    $("feed").innerHTML = "";
+    $("btnStop").style.display = "inline-flex";
+    setSt("⏳ Переводится...", 0, sents.length);
+
+    for (let i = 0; i < sents.length; i += 4) {
+      if (st.stopFlag) {
+        setSt("⏹️ Перевод остановлен.", st.pairs.length, sents.length);
+        break;
+      }
+      const b = sents.slice(i, i + 4);
+      try {
+        const res = await gTrans(b.join("
+"), sl, tl);
+        const lines = res.split("
+");
+        b.forEach((src, idx) => {
+          const tgt = (lines[idx] || res).trim();
+          st.pairs.push({ src, tgt });
+          $("feed").insertAdjacentHTML("beforeend", `<div class="pair"><div class="src">🔹 ${esc(src)}</div><div class="tgt">🔸 ${esc(tgt)}</div></div>`);
+        });
+      } catch (e) {
+        for (const src of b) {
+          if (st.stopFlag) break;
+          try {
+            const tgt = await gTrans(src, sl, tl);
+            st.pairs.push({ src, tgt });
+            $("feed").insertAdjacentHTML("beforeend", `<div class="pair"><div class="src">🔹 ${esc(src)}</div><div class="tgt">🔸 ${esc(tgt)}</div></div>`);
+          } catch (err) {
+            st.pairs.push({ src, tgt: "[Ошибка сети Google]" });
+            $("feed").insertAdjacentHTML("beforeend", `<div class="pair"><div class="src">🔹 ${esc(src)}</div><div class="tgt" style="color:var(--danger);">🔸 [Ошибка соединения с Google]</div></div>`);
+          }
+        }
+      }
+      setSt("⏳ Переводится...", Math.min(i + 4, sents.length), sents.length);
+    }
+    $("btnStop").style.display = "none";
+    if (!st.stopFlag) setSt("✅ Перевод завершён!", sents.length, sents.length);
+    buildTg();
+  }
+
+  async function runVocab() {
+    const raw = $("srcTxt").value.trim();
+    if (!raw) return setSt("⚠️ Нет текста для сбора словаря.", 0, 0);
+    let corpus = raw;
+    if ($("dir").value === "ru-en") {
+      if (!st.pairs.length) await runTranslate();
+      corpus = st.pairs.map(p => p.tgt).join(" ");
+    }
+    const low = corpus.toLowerCase();
+    const list = [], seen = new Set();
+
+    for (const [ph, lv, tp, tr, ru] of PHRASES) {
+      if (new RegExp("\b" + ph.replace(/[.*+?^${}()|[\]\]/g,"\$&") + "\b","i").test(low) && !seen.has(ph)) {
+        seen.add(ph);
+        list.push({ term: ph, level: lv, type: tp, ipa: tr, ru, tr: false });
+      }
+    }
+
+    const pvRe = /(bring|call|carry|come|cut|fall|figure|find|get|give|go|hold|keep|look|make|pass|pick|point|pull|put|run|set|show|stand|take|turn|work)\s+(up|down|out|off|on|over|away|back|into|through|along|across)/gi;
+    let m;
+    while ((m = pvRe.exec(low)) !== null) {
+      const pv = m[0].replace(/\s+/g, " ");
+      if (!seen.has(pv)) {
+        seen.add(pv);
+        list.push({ term: pv, level: "B2", type: "Фразовый глагол", ipa: ipa(pv), ru: "", tr: true });
+      }
+    }
+
+    for (const w of (low.match(/[a-z]{6,}/g) || [])) {
+      if (STOP.has(w) || seen.has(w)) continue;
+      if (WORDS[w]) {
+        seen.add(w);
+        list.push({ term: w, level: WORDS[w][0], type: "Слово", ipa: WORDS[w][1], ru: WORDS[w][2], tr: false });
+      } else if (w.length >= 8 || /(tion|sion|ment|ence|ance|ious|eous|able|ible|ize|ate|ify)$/.test(w)) {
+        seen.add(w);
+        list.push({ term: w, level: lvl(w), type: "Слово", ipa: ipa(w), ru: "", tr: true });
+      }
+    }
+
+    const need = list.filter(x => x.tr);
+    setSt("⏳ Сбор словаря B2–C2...", 0, need.length || 1);
+    for (let i = 0; i < need.length; i += 12) {
+      const b = need.slice(i, i + 12);
+      try {
+        const res = await gTrans(b.map(x => x.term).join("
+"), "en", "ru");
+        const lines = res.split("
+");
+        b.forEach((x, idx) => { x.ru = (lines[idx] || "").trim().toLowerCase() || "—"; x.tr = false; });
+      } catch (_) {
+        b.forEach(x => { x.ru = "нет сети"; });
+      }
+      setSt("⏳ Перевод словаря...", Math.min(i + 12, need.length), need.length);
+    }
+
+    const wMap = { C2: 3, C1: 2, B2: 1 };
+    list.sort((a, b) => ((b.type !== "Слово") - (a.type !== "Слово")) || (wMap[b.level] - wMap[a.level]));
+    st.vocab = list; st.idx = 0; st.flip = false;
+    renderVocab(); renderFc(); buildTg();
+    setSt(`✅ Готово! В словаре ${list.length} ед. уровня B2–C2.`, list.length, list.length);
+  }
+
+  function renderVocab() {
+    $("vBadge").textContent = st.vocab.length;
+    const fl = $("fLvl").value, ft = $("fType").value, q = $("fSearch").value.trim().toLowerCase();
+    const arr = st.vocab.filter(x => (fl === "ALL" || x.level === fl) && (ft === "ALL" || (ft === "phrase" ? x.type !== "Слово" : x.type === "Слово")) && (!q || x.term.includes(q) || x.ru.includes(q)));
+    $("vList").innerHTML = arr.length ? arr.map(x => `<div class="v-card"><div class="v-top"><div><b>${esc(x.term)}</b><div style="font-size:0.82rem;color:var(--muted);">${esc(x.ipa)}</div></div><span class="lvl ${x.level}">${x.level}</span></div><span class="tag">${esc(x.type)}</span><div style="color:var(--accent);font-weight:600;">${esc(x.ru)}</div></div>`).join("") : `<span style="color:var(--muted);">Ничего не найдено.</span>`;
+  }
+
+  function renderFc() {
+    if (!st.vocab.length) {
+      $("fcProg").textContent = "0 / 0"; $("fcW").textContent = "Словарь пуст"; $("fcIpa").textContent = "Соберите словарь"; $("fcTr").style.display = "none"; return;
+    }
+    const x = st.vocab[st.idx];
+    $("fcProg").textContent = `${st.idx + 1} / ${st.vocab.length}`;
+    $("fcLvl").textContent = `${x.level} • ${x.type}`;
+    $("fcLvl").className = `lvl ${x.level}`;
+    $("fcW").textContent = x.term;
+    $("fcIpa").textContent = x.ipa;
+    $("fcTr").textContent = x.ru;
+    $("fcTr").style.display = st.flip ? "block" : "none";
+  }
+
+  function buildTg() {
+    const out = [];
+    if (st.pairs.length) {
+      out.push("📖 ДВУЯЗЫЧНЫЙ ТЕКСТ
+");
+      st.pairs.forEach(p => { out.push(`🇬🇧 ${p.src}
+🇷🇺 ${p.tgt}
+`); });
+    }
+    if (st.vocab.length) {
+      out.push("━━━━━━━━━━━━━━━━━━━━
+🧠 СЛОВАРЬ B2–C2
+");
+      const em = { B2: "🔵", C1: "🟣", C2: "🔴" };
+      st.vocab.forEach(v => out.push(`${em[v.level] || "🔹"} [${v.level}] ${v.term} ${v.ipa} — ${v.ru} (${v.type})`));
+    }
+    $("tgOut").value = out.join("
+").trim();
+  }
+
+  $("srcTxt").addEventListener("input", () => { $("cCnt").textContent = $("srcTxt").value.length + " симв."; });
+
+  $("btnPaste").addEventListener("click", async () => {
+    try {
+      const t = await navigator.clipboard.readText();
+      $("srcTxt").value = t;
+      $("cCnt").textContent = t.length + " симв.";
+      setSt(`✅ Вставлено ${t.length} симв. из буфера.`, 1, 1);
+    } catch (_) {
+      $("srcTxt").focus();
+      setSt("Нажмите в поле «Исходный текст» ниже и выберите «Вставить».", 0, 1);
+    }
+  });
+
+  $("btnTrans").addEventListener("click", runTranslate);
+  $("btnStop").addEventListener("click", () => { st.stopFlag = true; });
+  $("btnVocab").addEventListener("click", runVocab);
+  $("btnClrTxt").addEventListener("click", () => { st.stopFlag = true; $("srcTxt").value = ""; $("cCnt").textContent = "0 симв."; st.pairs = []; $("feed").innerHTML = ""; buildTg(); setSt("Текст очищен.", 0, 0); });
+  $("btnClrVoc").addEventListener("click", () => { st.vocab = []; renderVocab(); renderFc(); buildTg(); setSt("Словарь очищен.", 0, 0); });
+
+  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    $(b.dataset.t).classList.add("active");
+  }));
+
+  $("fLvl").addEventListener("change", renderVocab);
+  $("fType").addEventListener("change", renderVocab);
+  $("fSearch").addEventListener("input", renderVocab);
+
+  $("fcBox").addEventListener("click", () => { if (st.vocab.length) { st.flip = !st.flip; renderFc(); } });
+  $("fcFlip").addEventListener("click", () => { if (st.vocab.length) { st.flip = !st.flip; renderFc(); } });
+  $("fcPrev").addEventListener("click", () => { if (st.vocab.length) { st.idx = (st.idx - 1 + st.vocab.length) % st.vocab.length; st.flip = false; renderFc(); } });
+  $("fcNext").addEventListener("click", () => { if (st.vocab.length) { st.idx = (st.idx + 1) % st.vocab.length; st.flip = false; renderFc(); } });
+  $("fcSpk").addEventListener("click", () => { if (st.vocab.length) { const u = new SpeechSynthesisUtterance(st.vocab[st.idx].term); u.lang = "en-US"; speechSynthesis.speak(u); } });
+
+  $("btnCopyTg").addEventListener("click", () => { navigator.clipboard.writeText($("tgOut").value); setSt("✅ Пост скопирован!", 1, 1); });
+  $("btnCopyBi").addEventListener("click", () => { navigator.clipboard.writeText(st.pairs.map(p => p.src + "
+" + p.tgt).join("
+
+")); setSt("✅ Перевод скопирован!", 1, 1); });
+})();
+</script>
+</body>
+</html>
